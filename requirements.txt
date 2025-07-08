@@ -24,3 +24,7 @@ typing_extensions==4.12.2
 tzdata==2024.1
 Werkzeug==3.0.3
 zipp==3.19.2
+firebase-admin
+pyrebase4
+google-cloud-firestore
+google-cloud-storage

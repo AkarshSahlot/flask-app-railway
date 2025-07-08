@@ -1,5 +1,4 @@
 from flask import redirect, session
-
 class HomeHandler:
     @staticmethod
     def get():

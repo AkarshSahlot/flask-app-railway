@@ -1,0 +1,12 @@
+specVersion: "v1"
+serviceId: "c4gt-website"
+location: "asia-east1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "fdcdb"
+      cloudSql:
+        instanceId: "c4gt-website-fdc"
+      # schemaValidation: "COMPATIBLE"
+connectorDirs: ["./connector"]
