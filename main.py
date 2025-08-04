@@ -3,6 +3,13 @@ from flask_sqlalchemy import SQLAlchemy
 import json
 from dotenv import load_dotenv
 import os
+import requests
+from flask import Flask, g, session, request, jsonify
+from flask_sqlalchemy import SQLAlchemy
+import json
+from dotenv import load_dotenv
+import os
+import requests
 
 # Load environment variables from .env file
 load_dotenv()
@@ -137,6 +144,61 @@ def save_get():
 def save_post():
     return SaveHandler.post()
 
+@app.route('/save-firebase', methods=['POST'])
+def save_to_firebase():
+    try:
+        # 1. Verify authentication
+        if 'user' not in session:
+            return jsonify({"error": "Authentication required"}), 401
+
+        # 2. Validate request data
+        data = request.get_json()
+        if not data:
+            return jsonify({"error": "No JSON data received"}), 400
+            
+        filename = data.get('fname')
+        sheet_data = data.get('data')
+        
+        if not filename or not sheet_data:
+            return jsonify({"error": "Missing filename or data"}), 400
+
+        # 3. Force Firebase backend
+        original_backend = os.getenv("STORAGE_BACKEND")
+        os.environ["STORAGE_BACKEND"] = "firebase"
+        
+        # 4. Dynamic import to ensure correct backend
+        from importlib import reload
+        from cloud.storage import storage
+        reload(storage)
+        from cloud.storage.storage import createFile, updateFile, getFile
+        
+        # 5. Save logic
+        path = ["home", session['user'], filename]
+        fileobj = getFile(path)
+        q
+        if fileobj is None:
+            createFile(path, sheet_data)
+        else:
+            updateFile(path, sheet_data)
+            
+        # 6. Restore original backend
+        if original_backend:
+            os.environ["STORAGE_BACKEND"] = original_backend
+            
+        return jsonify({"success": True, "message": f"Saved to Firebase: {filename}"})
+        
+    except Exception as e:
+        import traceback
+        traceback.print_exc()  # This will print the full stack trace
+        return jsonify({
+            "error": "Firebase save failed",
+            "details": str(e)
+        }), 500
+
+@app.route('/save-aws', methods=['POST'])
+def save_aws():
+    return jsonify({"data": "AWS storage coming soon!"}), 501  
+
 @app.route('/usersheet', methods=['POST'])
 def usersheet_post():
     return UserSheetHandler.post()
@@ -168,6 +230,9 @@ def htmltopdf_get():
 @app.route('/htmltopdf', methods=['POST'])
 def htmltopdf_post():
     return HtmlToPdfHandler.post()
+@app.route('/updates', methods=['POST'])
+def handle_updates():
+    return jsonify({"status": "success", "message": "Updates endpoint working"})
 
 if __name__ == '__main__':
     app.run(debug=True)

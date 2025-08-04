@@ -288,18 +288,18 @@ var spreadsheet = new SocialCalc.SpreadsheetControl();
       });
 */
       
- spreadsheet.tabnums["saveas"] = spreadsheet.tabs.length;
- spreadsheet.tabs.push({name: "saveas", text: "Save", html:
-     '<div  id="%id.saveastools" style="display:none">'+
-     '<form id = "saveas" action = "/save" method = "post" onsubmit="return savecheck()">'+
-      '<table cellspacing="0" cellpadding="0"><tr><td>'+
-      '<input type="text" id = "saveasentry" value = {{ entry["fname"] }} onfocus="SocialCalc.CmdGotFocus(this);">'+
-      '   </td>'+ 
-      '   <td style="vertical-align:top;padding-right:6px;">'+
-      '    <input type="submit" value = "SaveAs">'+    
-      '</td></tr></table></form></div>',
-      onclickFocus: true
-      });
+spreadsheet.tabnums["saveas"] = spreadsheet.tabs.length;
+spreadsheet.tabs.push({name: "saveas", text: "Save", html:
+    '<div  id="%id.saveastools" style="display:none">'+
+    '<form id = "saveas" action = "/save" method = "post" onsubmit="return savecheck()">'+
+     '<table cellspacing="0" cellpadding="0">'+
+     '<tr><td><input type="text" id = "saveasentry" value = {{ entry["fname"] }} onfocus="SocialCalc.CmdGotFocus(this);"></td></tr>'+
+     '<tr><td><input type="radio" id="save-firebase" name="save-location" value="firebase" checked> Firebase &nbsp;&nbsp;'+
+     '<input type="radio" id="save-aws" name="save-location" value="aws"> AWS S3</td></tr>'+
+     '<tr><td style="vertical-align:top;padding-right:6px;"><input type="submit" value = "SaveAs"></td></tr>'+
+     '</table></form></div>',
+     onclickFocus: true
+     });
 
 spreadsheet.tabnums["runas"] = spreadsheet.tabs.length;
  spreadsheet.tabs.push({name: "runas", text: "Run", html:
@@ -502,29 +502,23 @@ function collaboratecheck(){
 
 
 
-
 function savecheck(){
   var fname = document.getElementById('saveasentry').value;
-
-  //alert(ticker);
-
   if (fname == '') { alert('empty file name'); return false;}
-
+  
+  var saveLocation = document.querySelector('input[name="save-location"]:checked').value;
+  var endpoint = saveLocation === 'firebase' ? '/save-firebase' : '/save-aws';
+  
   var message = {}
   message.fname = fname
-  //message.data = encodeURIComponent(SocialCalc.WorkBookControlSaveSheet())
   message.data = SocialCalc.WorkBookControlSaveSheet()
-
-  //alert(message.fname)
-
-			
+  message.saveLocation = saveLocation
+  
   $.postJSON("/save", message, function(response) {
    msg = response["data"]
-   alert(msg)
+   alert('Saved to ' + saveLocation.toUpperCase() + ': ' + msg)
   });
-
   Aspiring.AutoSave.updateFileName(fname);
-
   return false;
 }
 

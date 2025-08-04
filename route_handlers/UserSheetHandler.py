@@ -1,13 +1,11 @@
-from flask import render_template, request, redirect, session,jsonify
+from flask import render_template, request, redirect, session
 import logging
-from cloud.storage.storage import deleteFile,getFile
-
+from cloud.storage.storage import deleteFile, getFile
 import string
 import random
 
 def get_random_string(size):
-    char_set = string.ascii_uppercase + string.digits
-    return ''.join(random.sample(char_set, size))
+    return ''.join(random.choices(string.ascii_uppercase + string.digits, k=size))
 
 class UserSheetHandler:
     @staticmethod
@@ -20,28 +18,24 @@ class UserSheetHandler:
         logging.info(request.form)
 
         path = ["home", user, fname]
-        
-        # Check if delete parameter is set to delete the file
+
         if request.form.get("delete") == "yes":
             logging.info(f"Deleting {fname}")
             deleteFile(path)
-            return redirect('save')
-        
-        session_id = get_random_string(6)
-        logging.info(f"Session ID is {session_id}")
+            return redirect('/save')
 
+        session_id = get_random_string(6)
         fileobj = getFile(path)
 
         if fileobj is None:
             logging.info(f"File not found: {fname}")
             return redirect('/save')
-        
+
         entry = {
             'fname': fname,
             'sheetstr': fileobj.data,
-            'sheetmscestr': "", 
+            'sheetmscestr': "",
             'session': session_id
         }
 
-        # Render template with entry data
         return render_template("importcollabload.html", entry=entry)
