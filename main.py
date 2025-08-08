@@ -175,7 +175,7 @@ def save_to_firebase():
         # 5. Save logic
         path = ["home", session['user'], filename]
         fileobj = getFile(path)
-        q
+        
         if fileobj is None:
             createFile(path, sheet_data)
         else:
